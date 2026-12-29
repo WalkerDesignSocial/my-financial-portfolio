@@ -1,0 +1,237 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-title" content="My Portfolio">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B1220">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Financial Portfolio</title>
+<meta name="claude:search" content="My Financial Portfolio: a personal finance dashboard with month, year and report views, rent and salary estimators, yearly history, backups and CSV export.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0B1220;--card:#151E2E;--line:#2A364B;--ink:#F1F5F9;--mute:#9AA9BF;--green:#34D399;--red:#F87171;--new:#A5B4FC;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:28px 20px}h1{font-size:28px;margin:0}h2{font-size:17px;margin:26px 0 10px}
+button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.top{justify-content:space-between}
+.seg{display:flex;gap:4px;padding:4px;background:var(--line);border-radius:14px}.seg button{border:0;background:none;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.pill{border-radius:999px;border:1.5px solid var(--green);background:#34d3991a}.pill.v{border-color:var(--new);background:#a5b4fc1a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.box,.lg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 8px 24px #0005}.lg{margin-top:22px}.lg h2{margin-top:0}.lg .box{box-shadow:none}
+.big{font-size:28px;font-weight:700}.mute{color:var(--mute)}.in,.goal{color:var(--green)}.neg{color:var(--red)}.new{color:var(--new)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+input,select{font:inherit;width:100%;min-width:80px;height:40px;padding:6px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}select.pick{width:auto}
+.track{height:10px;background:var(--line);border-radius:9px;margin:8px 0;overflow:hidden}.track i{display:block;height:100%;background:#F59E0B}.track i.met{background:#10B981}
+.months{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:6px;min-width:620px;text-align:center}.col{height:150px;display:flex;align-items:flex-end;justify-content:center;gap:3px}.col i{width:38%;background:var(--green);border-radius:4px 4px 0 0}.col i.out{background:var(--red)}.col i.nw{background:var(--new)}
+.key{display:flex;gap:14px;flex-wrap:wrap}.link{border:0;background:none;padding:0;text-decoration:underline}#detail:empty{display:none}#detail{margin-top:16px}
+dialog{width:min(720px,94vw);max-height:90vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px}dialog::backdrop{background:#000a}label{display:block;color:var(--mute)}
+.badge{margin-top:14px;padding:12px 16px;border-radius:12px;border:1px solid currentColor;font-weight:700}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#ccc;--green:#047857;--red:#b91c1c;--new:#4338ca}.noprint,.month{display:none!important}}
+input,select{font-size:16px}
+@media(max-width:640px){main{padding:18px 12px}#forms table{min-width:0}#forms tr:first-child{display:none}#forms tr,#forms td{display:block}#forms tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px}#forms td{border:0;padding:4px 0}#forms td[data-label]:not([data-label=""])::before{content:attr(data-label);display:block;color:var(--mute);font-size:12px}}
+</style>
+<main>
+<h1>My Financial Portfolio</h1>
+<div class="bar noprint"><label>Year <select class="pick" id="yr"></select></label></div>
+<div class="bar top noprint"><div class="seg"><button id="m">Month</button><button id="a">Year</button><button id="b">Report</button></div><div class="bar tools"><button class="pill" id="ro">⌂ Rent Estimator</button><button class="pill v" id="so">◈ New Role Salary Estimator</button></div></div>
+<div class="bar noprint month"><button class="sv">Save</button><span class="st mute" role="status"></span><button id="clr">Clear this year</button></div>
+<div id="out"></div>
+<div id="forms"></div>
+<div id="detail" class="box" aria-live="polite"></div>
+<div class="bar noprint month"><button class="sv">Save</button><span class="st mute" role="status"></span></div>
+<h2 class="noprint">Backup and export</h2>
+<div class="bar noprint"><button id="bk">Download backup</button><button id="csv">Export CSV</button><button id="rs" class="month">Restore backup</button><button id="pr" hidden>Print or save PDF</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div id="note" class="noprint mute" role="status"></div>
+</main>
+<dialog id="dlg" aria-label="Estimator"></dialog>
+<script>
+const M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const $=id=>document.getElementById(id),n=v=>+v||0,has=v=>v!==undefined&&v!=="";
+const blank=()=>({neu:"",start:1,role:false,income:[["Income",{}],["Other income",{}]],bills:[["",""]],debts:[["","","",""]],once:[],goals:[["","",""]]});
+const FIRST=2027,keyFor=y=>"planner"+y;
+let Y=Math.max(FIRST,new Date().getFullYear());
+try{Y=+localStorage.getItem("portfolioYear")||Y}catch(e){}
+function read(y){try{const o=JSON.parse(localStorage.getItem(keyFor(y)));if(!o)return null;if(!o.income)o.income=[["Income",o.po||{}],["Other income",o.so||{}]];if(o.saved&&o.goals[0]&&o.goals[0][2]===undefined)o.goals[0][2]=o.saved;return o}catch(e){return null}}
+function load(y){
+ const own=read(y);if(own)return own;
+ for(let p=y-1;p>=FIRST;p--){const o=read(p);if(!o)continue;const c=JSON.parse(JSON.stringify(o));
+  c.income=o.income.map(r=>[r[0],{}]);c.bills=o.bills.map(r=>[r[0],r[1]]);c.once=[];c.role=false;
+  c.debts=o.debts.map(r=>[r[0],Math.max(0,(+r[1]||0)-Object.values(r[4]||{}).reduce((a,v)=>a+(+v||0),0)),"",r[3]]);return c}
+ return blank();
+}
+let d=load(Y);
+let view="m",mon=0,pick="",period="year",armed=false,dirty=false;
+const f=v=>(v<0?"−$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US");
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const tone=v=>v<0?"neg":"in",sum=a=>a.reduce((x,y)=>x+y,0),pc=(a,b)=>b?Math.round(a/b*100):0;
+const at={income:1,bills:2,debts:4,once:3};
+const obj=k=>{const [g,i]=k.split("."),r=d[g][i];return r&&r[at[g]]||{}};
+const paid=k=>sum(Object.values(obj(k)).filter(has).map(n));
+const name=k=>{const [g,i]=k.split(".");return (d[g][i]||[])[0]||"Unnamed"};
+const keys=g=>d[g].map((r,i)=>g+"."+i),costKeys=()=>[...keys("bills"),...keys("debts"),...keys("once")];
+const got=(list,i)=>list.filter(k=>has(obj(k)[i])).map(k=>({k,name:name(k),v:n(obj(k)[i])}));
+function month(i){
+ const ins=got(keys("income"),i),outs=got(costKeys(),i),inc=sum(ins.map(x=>x.v)),out=sum(outs.map(x=>x.v));
+ return{i,m:M[i],ins,outs,inc,out,left:inc-out,active:!!(ins.length+outs.length)};
+}
+const roleOn=()=>d.role&&n(d.salary)>0;
+const keep=()=>1-Math.min(100,Math.max(0,n(d.tax)))/100,neuM=()=>n(d.salary)*keep()/12;
+const planned=i=>sum(d.bills.map(r=>n(r[1])))+sum(d.debts.map(r=>n(r[3])))+sum(d.once.filter(r=>n(r[2])==i+1).map(r=>n(r[1])));
+function projected(){return M.map((m,i)=>{const x=month(i);if(roleOn()&&i+1>=n(d.start)&&!x.ins.length){x.est=true;x.inc=neuM();x.out=x.outs.length?x.out:planned(i);x.left=x.inc-x.out}return x})}
+const card=(t,v,c="",sub="")=>`<div class="box">${t}<div class="big ${c}">${v}</div><span class="mute">${sub}</span></div>`;
+const cards=(i,o,note="")=>`${card("Coming in",f(i),"in",note)}${card("Going out",f(o),"neg",note)}${card("Left over",f(i-o),tone(i-o),note)}`;
+const table=(heads,rows)=>`<div class="scroll"><table><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+const tr=c=>`<tr>${c.map(v=>`<td>${v}</td>`).join("")}</tr>`;
+const goals=()=>`<div class="lg"><h2>Goals and savings</h2><div class="grid">${d.goals.map(g=>{const a=n(g[1]),s=n(g[2]);return `<div class="box">${esc(g[0])}<div class="track"><i class="${a&&s>=a?"met":""}" style="width:${Math.min(100,pc(s,a))}%"></i></div>Amount saved ${f(s)}<br>Amount needed ${f(a)}</div>`}).join("")}</div></div>`;
+
+function monthView(){
+ const x=month(mon);
+ return `<div class="bar"><select class="pick" id="mon" aria-label="Month">${opts(String(mon))}</select></div>
+ <div class="grid">${cards(x.inc,x.out)}</div>`;
+}
+const opts=sel=>M.map((m,i)=>`<option value="${i}" ${sel==String(i)?"selected":""}>${m} ${Y}</option>`).join("");
+const inp=(p,v,text)=>`<input data-p="${p}" value="${esc(v)}" ${text?"":'type="number" inputmode="decimal"'} aria-label="${p}">`;
+const act=k=>`<input type="number" inputmode="decimal" data-o="${k}" value="${esc(obj(k)[mon])}" aria-label="${esc(name(k))} in ${M[mon]}">`;
+const tot=k=>`<button class="link" data-item="${k}"></button>`;
+const del=(g,i)=>`<button data-del="${g}.${i}" aria-label="Remove row">×</button>`;
+const add=(g,t)=>`<div class="bar"><button data-add="${g}">${t}</button></div>`;
+function forms(){
+ if(view!="m"){$("forms").innerHTML="";return}
+ const m=M[mon],p=(g,cols,heads)=>table([...heads,`Paid in ${m}`,`Paid in ${Y}`,""],d[g].map((r,i)=>tr([...cols.map((j,c)=>inp(`${g}.${i}.${j}`,r[j],c==0)),g=="once"&&n(r[2])!=mon+1?`<span class="mute">Due ${M[n(r[2])-1]||"(add month)"}</span>`:act(`${g}.${i}`),tot(`${g}.${i}`),del(g,i)])));
+ $("forms").innerHTML=`<h2 class="in">Money received in ${m}</h2>${table(["Source",`Received in ${m}`,`Received in ${Y}`,""],d.income.map((r,i)=>tr([inp(`income.${i}.0`,r[0],1),act(`income.${i}`),tot(`income.${i}`),del("income",i)])))}${add("income","Add income")}
+ <h2 class="neg">Monthly costs</h2>${p("bills",[0,1],["Name","Per month"])}${add("bills","Add cost")}
+ <h2 class="neg">Debts</h2>${p("debts",[0,1,3],["Name","Balance","Monthly payment"])}${add("debts","Add debt")}
+ ${d.once.length?`<h2 class="neg">One-time costs</h2>${p("once",[0,1,2],["Name","Amount","Month (1–12)"])}`:""}${add("once","Add a one-time cost")}
+ <div class="lg"><h2>Goals and savings</h2>${table(["Goal","Amount saved","Balance to goal","Goal amount",""],d.goals.map((r,i)=>tr([inp(`goals.${i}.0`,r[0],1),inp(`goals.${i}.2`,r[2]),`<span data-bal="${i}"></span>`,inp(`goals.${i}.1`,r[1]),del("goals",i)])))}${add("goals","Add goal")}</div>`;
+}
+function yearView(){
+ const ms=projected(),max=Math.max(1,...ms.flatMap(x=>[x.inc,x.out])),i=sum(ms.map(x=>x.inc)),o=sum(ms.map(x=>x.out)),est=ms.some(x=>x.est);
+ return `<div class="grid">${cards(i,o,est?"includes estimates":"")}</div><h2>Month by month</h2><div class="box"><div class="key"><span class="in">■ Coming in</span><span class="neg">■ Going out</span>${roleOn()?'<span class="new">■ Estimated new income</span>':""}</div><div class="scroll"><div class="months">${ms.map(x=>`<div><div class="col"><i class="${x.est?"nw":""}" style="height:${x.inc/max*100}%"></i><i class="out" style="height:${x.out/max*100}%"></i></div><b>${x.m}</b></div>`).join("")}</div></div></div>${table(["Month","Coming in","Going out","Left over"],ms.map(x=>tr([x.m+(x.est?" (estimate)":""),`<span class="${x.est?"new":"in"}">${f(x.inc)}</span>`,`<span class="neg">${f(x.out)}</span>`,`<span class="${tone(x.left)}">${f(x.left)}</span>`])))}${goals()}`;
+}
+function report(){
+ const yr=period=="year",set=(yr?M.map((m,i)=>i):[+period]).map(month),act=set.filter(x=>x.active),end=set[set.length-1].i;
+ const inc=sum(set.map(x=>x.inc)),out=sum(set.map(x=>x.out)),left=inc-out;
+ const group=k=>{const o={};set.forEach(x=>x[k].forEach(e=>o[e.k]=(o[e.k]||0)+e.v));return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ const ins=group("ins"),outs=group("outs"),ul=a=>`<ul>${a.map(t=>`<li>${t}</li>`).join("")}</ul>`;
+ const share=(rows,total)=>table(["Item","Amount","Share"],rows.map(([k,v])=>tr([esc(name(k)),f(v),pc(v,total)+"%"])));
+ let h=`<h2>${yr?Y+" yearly":M[+period]+" "+Y+" monthly"} report</h2><div class="grid">${cards(inc,out)}</div>`;
+ if(!act.length)h+=`<p>No activity is entered for this period yet. Add amounts in the month view to see your analysis.</p>`;
+ else{
+  const head=[left<0?`<span class="neg">You spent ${f(-left)} more than you received.</span>`:inc?`<span class="in">You kept ${f(left)}, or ${pc(left,inc)}% of what came in.</span>`:"No income or spending difference yet."];
+  if(outs[0])head.push(`Your biggest cost was ${esc(name(outs[0][0]))}: ${f(outs[0][1])}, ${pc(outs[0][1],out)}% of spending.`);
+  if(yr){const by=[...act].sort((a,b)=>b.left-a.left),short=act.filter(x=>x.left<0).map(x=>x.m);
+   head.push(`${act.length} of 12 months have entries. In those months you averaged ${f(inc/act.length)} in and ${f(out/act.length)} out.`,`Strongest month: ${by[0].m} (${f(by[0].left)}). Weakest: ${by[by.length-1].m} (${f(by[by.length-1].left)}).`,short.length?`<span class="neg">Months that ran short: ${short.join(", ")}.</span>`:"No month with entries ran short.")}
+  else if(end>0&&month(end-1).active){const p=month(end-1),ch=(a,b)=>`${a>=b?"up":"down"} ${f(Math.abs(a-b))}`;head.push(`Compared with ${p.m}: income is ${ch(inc,p.inc)} and spending is ${ch(out,p.out)}.`)}
+  h+=`<h2>Summary</h2>${ul(head)}`;
+  if(ins.length)h+=`<h2 class="in">Where your money came from</h2>${share(ins,inc)}`;
+  if(outs.length)h+=`<h2 class="neg">Where your money went</h2>${share(outs,out)}`;
+  const plan=[];d.bills.forEach((r,i)=>{const vals=set.map(x=>obj("bills."+i)[x.i]).filter(has);if(!n(r[1]))return;if(!vals.length){plan.push(`${esc(r[0])}: no payment entered.`);return}const diff=sum(vals.map(n))-n(r[1])*vals.length;plan.push(`${esc(r[0])}: ${diff?`<span class="${diff>0?"neg":"in"}">${f(Math.abs(diff))} ${diff>0?"over":"under"}</span>`:"on"} your monthly amount${vals.length>1?` across ${vals.length} payments`:""}.`)});
+  if(plan.length)h+=`<h2>Costs against your plan</h2>${ul(plan)}`;
+ }
+ if(d.debts.some(r=>n(r[1])))h+=`<h2 class="neg">Debt</h2>${table(["Debt","Starting balance","Paid this period",`Left after ${M[end]}`,"Payments to clear"],d.debts.map((r,i)=>{const o=obj("debts."+i),upto=sum(M.slice(0,end+1).map((m,j)=>n(o[j]))),rest=Math.max(0,n(r[1])-upto);return tr([esc(r[0]),f(n(r[1])),f(sum(set.map(x=>n(o[x.i])))),f(rest),!rest?"Cleared":n(r[3])?"About "+Math.ceil(rest/n(r[3])):"Add a payment"])}))}`;
+ const pace=act.length?left/act.length:0;
+ h+=goals()+ul(d.goals.map(g=>{const rest=Math.max(0,n(g[1])-n(g[2]));return `${esc(g[0])}: ${!n(g[1])?"add a goal amount.":!rest?"met.":`${f(rest)} to go (${pc(n(g[2]),n(g[1]))}% saved)${pace>0?`, about ${Math.ceil(rest/pace)} months if all your average leftover went here`:""}.`}`}));
+ if(roleOn()){const avg=act.length?inc/act.length:0,diff=neuM()-avg;h+=`<h2 class="new">Role change estimate</h2><p>From ${M[n(d.start)-1]||"Jan"}, estimated take-home is ${f(neuM())} a month${act.length?`, ${f(Math.abs(diff))} ${diff<0?"below":"above"} your average income in this period`:""}. It isn’t counted in the totals above.</p>`}
+ return `<div class="bar noprint"><select class="pick" id="per" aria-label="Report period"><option value="year">Full year ${Y}</option>${opts(period)}</select><button id="copy">Copy report</button></div><div id="rep">${h}</div>`;
+}
+function detail(){
+ if(view!="m"||!pick){$("detail").innerHTML="";return}
+ const o=obj(pick);
+ $("detail").innerHTML=`<h2>${esc(name(pick))}</h2><div class="big ${pick.startsWith("income")?"in":"neg"}">${f(paid(pick))}</div><span class="mute">Total entered for ${Y}</span>${table(["Month","Amount"],M.map((m,i)=>tr([m,has(o[i])?f(n(o[i])):"Not entered"])))}<button data-close="1">Close</button>`;
+}
+function draw(){
+ ["m","a","b"].forEach(v=>$(v).setAttribute("aria-pressed",view==v));
+ document.querySelector(".tools").style.display=view=="b"?"none":"";
+ document.querySelectorAll(".month").forEach(e=>e.style.display=view=="m"?"":"none");
+ $("out").innerHTML=view=="m"?monthView():view=="a"?yearView():report();
+ document.querySelectorAll("#forms [data-item]").forEach(e=>e.textContent=f(paid(e.dataset.item)));
+ document.querySelectorAll("[data-bal]").forEach(e=>{const g=d.goals[e.dataset.bal];e.textContent=f(Math.max(0,n(g[1])-n(g[2])))});
+ detail();
+ document.querySelectorAll("#forms table").forEach(t=>{const h=[...t.querySelectorAll("th")].map(x=>x.textContent);t.querySelectorAll("tr").forEach(r=>[...r.querySelectorAll("td")].forEach((c,i)=>c.dataset.label=h[i]||""))});
+}
+const status=t=>document.querySelectorAll(".st").forEach(e=>e.textContent=t);
+function save(){dirty=true;status("Unsaved changes")}
+function commit(){try{localStorage.setItem(keyFor(Y),JSON.stringify(d));dirty=false;status("Saved at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))}catch(e){status("Couldn’t save in this browser")}}
+const flush=()=>{if(dirty)commit()};
+setInterval(flush,300000);addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+document.addEventListener("input",e=>{const t=e.target,p=t.dataset.p,k=t.dataset.o;
+ if(p){const [a,i,j]=p.split(".");if(i===undefined)d[a]=t.value;else d[a][i][j]=t.value;save();if(i===undefined)return;draw()}
+ else if(k){const [g,i]=k.split("."),r=d[g][i];(r[at[g]]||(r[at[g]]={}))[mon]=t.value;save();draw()}});
+document.addEventListener("change",e=>{const t=e.target,p=t.dataset.p||"";
+ if(t.id=="per"){period=t.value;draw()}else if(t.id=="mon"){mon=+t.value;forms();draw()}else if(p.startsWith("once.")){forms();draw()}else if(p=="neu"||p=="start")draw()});
+document.addEventListener("click",e=>{const t=e.target,ds=t.dataset;
+ if(["m","a","b"].includes(t.id)){view=t.id;pick="";forms();draw()}
+ else if(t.id=="rc"){d.role=!d.role;save();draw()}
+ else if(t.classList.contains("sv"))commit();
+ else if(t.id=="copy"){(navigator.clipboard?navigator.clipboard.writeText($("rep").innerText):Promise.reject()).then(()=>t.textContent="Copied",()=>t.textContent="Select the text to copy it")}
+ else if(t.id=="clr"){if(!armed){armed=true;t.textContent="Click again to erase all entries";return}armed=false;t.textContent="Clear this year";d=blank();pick="";save();forms();draw()}
+ else if(ds.add){d[ds.add].push({income:["",{}],bills:["",""],debts:["","","",""],once:["","",mon+1],goals:["","",""]}[ds.add]);save();forms();draw()}
+ else if(ds.del){const [g,i]=ds.del.split(".");d[g].splice(i,1);pick="";save();forms();draw()}
+ else if(ds.item){pick=ds.item;draw();$("detail").scrollIntoView({block:"nearest"})}
+ else if(ds.close){pick="";draw()}});
+const rentD=()=>d.rent||(d.rent={rent:"",dep:"",broker:"",income:"",fees:[]});
+const money=v=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const field=(label,attr,v)=>`<label>${label}<input type="number" inputmode="decimal" min="0" ${attr} value="${esc(v)}"></label>`;
+const foot=`<div class="bar"><button class="sv">Save</button><span class="st mute" role="status"></span><button data-shut="1">Close</button></div>`;
+let panel="";
+function results(){
+ if(panel=="rent"){
+  const r=rentD(),rent=n(r.rent),up=rent+n(r.dep)+n(r.broker)+sum(r.fees.map(x=>n(x[1]))),need=rent*40,pay=roleOn()?n(d.salary):n(r.income),gap=pay-need;
+  $("res").innerHTML=`<div class="box" style="margin-top:16px"><div class="mute">Total upfront move-in cost, including first month</div><div class="big neg">${f(up)}</div><p>Salary needed (40× monthly rent): <b>${f(need)}</b> a year<br><span class="mute">3× monthly rent: ${f(rent*3)} a month, or ${f(rent*36)} a year</span><br>Compared with ${roleOn()?"your new role estimate":"your current salary"}: <b class="${roleOn()?"new":""}">${pay?f(pay):"not entered"}</b></p>${!rent||!pay?`<p class="mute">Enter the rent and your gross salary to check qualification.</p>`:gap>=0?`<div class="badge in">✓ Qualified: ${f(gap)} a year (${f(gap/12)} a month) to spare</div>`:`<div class="badge neg">Shortfall: ${f(-gap)} more a year (${f(-gap/12)} a month) needed</div>`}</div>`;
+ }else{
+  const g=n(d.salary),rows=[["Annual",1],["Monthly",12],["Bi-weekly",26],["Daily",260],["Hourly",2080]];
+  $("res").innerHTML=table(["Timeframe","Gross","Net"],rows.map(([t,k])=>tr([t,money(g/k),`<b class="new">${money(g*keep()/k)}</b>`])));
+ }
+}
+function openPanel(p){
+ panel=p;const r=rentD();
+ $("dlg").innerHTML=(p=="rent"?`<h2>Rent Estimator</h2><div class="grid">${field("Monthly rent",'data-r="rent"',r.rent)}${field("Security deposit",'data-r="dep"',r.dep)}${field("Realtor / broker fee",'data-r="broker"',r.broker)}${field("Current annual salary, before tax",'data-r="income"',r.income)}</div><h2>Additional fees</h2>${r.fees.map((x,i)=>`<div class="bar"><input style="flex:2;width:auto" data-fee="${i}.0" value="${esc(x[0])}" placeholder="Moving van, storage, utilities" aria-label="Fee name"><input style="flex:1;width:auto" type="number" data-fee="${i}.1" value="${esc(x[1])}" aria-label="Fee amount"><button data-fdel="${i}" aria-label="Remove fee">×</button></div>`).join("")}<button data-fadd="1">+ Add Fee</button>`
+ :`<h2>New Role Salary Estimator</h2><div class="grid">${field("New annual salary, before tax",'data-s="salary"',d.salary)}${field("Tax and deductions %",'data-s="tax"',d.tax)}${field("Starts in month (1–12)",'data-s="start"',d.start)}</div><div class="bar"><button data-toggle="1" aria-pressed="${!!d.role}" class="${d.role?"pill v":""}">${d.role?"On: included in projections":"Off: tap to include in projections"}</button></div>`)+`<div id="res"></div>${foot}`;
+ results();if(!$("dlg").open)$("dlg").showModal();
+}
+document.addEventListener("input",e=>{const t=e.target,{r,fee,s}=t.dataset;
+ if(r)rentD()[r]=t.value;else if(fee){const [i,j]=fee.split(".");rentD().fees[i][j]=t.value}else if(s)d[s]=t.value;else return;save();results();if(s)draw()});
+document.addEventListener("click",e=>{const t=e.target,ds=t.dataset;
+ if(t.id=="ro")openPanel("rent");else if(t.id=="so")openPanel("role");
+ else if(ds.shut)$("dlg").close();
+ else if(ds.fadd){rentD().fees.push(["",""]);save();openPanel("rent")}
+ else if(ds.fdel){rentD().fees.splice(ds.fdel,1);save();openPanel("rent")}
+ else if(ds.toggle){d.role=!d.role;save();openPanel("role");draw()}});
+const note=t=>$("note").textContent=t;
+const inClaude=!!(window.claude&&window.claude.use),dl=inClaude?window.claude.use("downloads"):null;
+function years(){const last=Math.max(2032,Y+2);$("yr").innerHTML=Array.from({length:last-FIRST+1},(_,i)=>FIRST+i).map(y=>`<option ${y==Y?"selected":""}>${y}</option>`).join("")}
+async function give(filename,text,type){
+ try{
+  if(inClaude){const x=await dl;if(!x)return note("Downloads aren’t available in this view.");await x.save({filename,data:text});return note("Saved "+filename)}
+  const file=new File([text],filename,{type});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  note("Check that "+filename+" was saved.");
+ }catch(e){note("The file wasn’t saved. Try again.")}
+}
+function backup(){
+ flush();const all={};for(let y=FIRST;y<=2100;y++){const o=read(y);if(o)all[y]=o}all[Y]=d;
+ give(`financial-portfolio-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:"portfolio",years:all}),"application/json");
+}
+function csv(){
+ const only=view=="b"&&period!="year"?+period:null,rows=[["Year","Month","Type","Item","Amount"]];
+ M.forEach((m,i)=>{if(only!==null&&only!==i)return;const x=month(i);x.ins.forEach(e=>rows.push([Y,m,"Income",e.name,e.v]));x.outs.forEach(e=>rows.push([Y,m,"Cost",e.name,e.v]))});
+ d.goals.forEach(g=>rows.push([Y,"","Goal saved",g[0],n(g[2])],[Y,"","Goal amount",g[0],n(g[1])]));d.debts.forEach(r=>rows.push([Y,"","Debt starting balance",r[0],n(r[1])]));
+ const cell=v=>{let t=String(v??"");if(typeof v=="string"&&/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+ give(`portfolio-${Y}${only===null?"":"-"+M[only]}.csv`,rows.map(r=>r.map(cell).join(",")).join("\r\n"),"text/csv");
+}
+let pending=null;
+$("file").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
+ try{const o=JSON.parse(await file.text());
+  const ys=Object.keys(o.years).filter(y=>/^20\d\d$/.test(y));
+  if(o.app!="portfolio"||!ys.length||!ys.every(y=>["income","bills","debts","once","goals"].every(k=>Array.isArray(o.years[y][k])&&o.years[y][k].every(Array.isArray))))throw 0;
+  pending=o.years;note("This will replace your data for "+ys.join(", ")+". ");
+  const b=document.createElement("button");b.id="yes";b.textContent="Replace with backup";$("note").append(b);
+ }catch(x){note("That file isn’t a portfolio backup. Choose a .json file downloaded from here.")}});
+$("yr").addEventListener("change",e=>{flush();Y=+e.target.value;try{localStorage.setItem("portfolioYear",Y)}catch(x){}d=load(Y);dirty=false;pick="";mon=0;period="year";status("");forms();draw()});
+document.addEventListener("click",e=>{const id=e.target.id;
+ if(id=="bk")backup();else if(id=="csv")csv();else if(id=="rs")$("file").click();else if(id=="pr")print();
+ else if(id=="yes"&&pending){try{Object.entries(pending).forEach(([y,v])=>{if(/^20\d\d$/.test(y))localStorage.setItem(keyFor(y),JSON.stringify(v))});d=load(Y);dirty=false;forms();draw();note("Backup restored.")}catch(x){note("Couldn’t restore in this browser.")}pending=null}});
+if(!inClaude)$("pr").hidden=false;
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+years();forms();draw();
+</script>
